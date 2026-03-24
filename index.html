@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic List Formatter</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f4f9; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        .container { width: 100%; max-width: 800px; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        
+        textarea { width: 100%; height: 150px; padding: 15px; border: 2px border-radius: 8px; border: 2px solid #ddd; box-sizing: border-box; margin-bottom: 20px; font-size: 16px; resize: vertical; }
+        
+        #output-area { margin-top: 30px; }
+
+        /* The Box Styling based on your image */
+        .row-group { margin-bottom: 30px; border-left: 3px solid #eee; padding-left: 15px; }
+        
+        .entry-row { display: flex; align-items: center; margin-bottom: 10px; gap: 5px; }
+
+        .box-index, .box-label {
+            border: 2px solid #000;
+            border-radius: 6px;
+            padding: 5px 10px;
+            font-weight: bold;
+            background: #fff;
+            min-width: 25px;
+            text-align: center;
+        }
+
+        .content-box {
+            border: 2px solid #000;
+            border-radius: 8px;
+            padding: 8px 15px;
+            flex-grow: 1;
+            background: #fff;
+            min-height: 20px;
+        }
+
+        h2 { color: #333; margin-top: 0; }
+        p { color: #666; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Text to UI Converter</h2>
+    <p>Paste your content below (e.g., a) Item one b) Item two). The tool will split them into the numbered layout.</p>
+    
+    <textarea id="input" placeholder="Paste text here... e.g. a) Hello world b) This is a test"></textarea>
+    
+    <div id="output-area"></div>
+</div>
+
+<script>
+    const input = document.getElementById('input');
+    const output = document.getElementById('output-area');
+
+    input.addEventListener('input', () => {
+        const text = input.value;
+        output.innerHTML = ''; // Clear previous
+
+        // Logic: Split text into groups of a) and b)
+        // This regex looks for 'a)' or 'b)' and captures the text following it
+        const regex = /[ab]\)\s*(.*?)(?=[ab]\)|$)/gs;
+        const matches = [...text.matchAll(regex)].map(m => m[1].trim()).filter(m => m !== "");
+
+        // We process them in pairs to create the "1) a, b" "2) a, b" structure
+        for (let i = 0; i < matches.length; i += 2) {
+            const groupIndex = (i / 2) + 1;
+            const textA = matches[i] || "";
+            const textB = matches[i+1] || "";
+
+            const groupDiv = document.createElement('div');
+            groupDiv.className = 'row-group';
+
+            // Row A
+            groupDiv.innerHTML += `
+                <div class="entry-row">
+                    <div class="box-index">${groupIndex}</div>
+                    <div class="box-label">a</div>
+                    <div class="content-box">${textA}</div>
+                </div>
+            `;
+
+            // Row B (only if it exists)
+            if (textB) {
+                groupDiv.innerHTML += `
+                    <div class="entry-row" style="margin-left: 35px;">
+                        <div class="box-label">b</div>
+                        <div class="content-box">${textB}</div>
+                    </div>
+                `;
+            }
+
+            output.appendChild(groupDiv);
+        }
+    });
+</script>
+
+</body>
+</html>
